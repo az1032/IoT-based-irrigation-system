@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IoT Sulama | Akıllı Kuyu Sulama ve Uzaktan Otomasyon Sistemleri</title>
+  
+  <meta name="description" content="IoT Sulama akıllı sulama otomasyonu ile kuyu pompalarınızı uzaktan güvenle yönetin, gece tarifesiyle enerji tasarrufu sağlayın ve motorlarınızı koruma altına alın.">
+  <meta name="theme-color" content="#15803d">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Eski Servis Çalışanı ve Önbellek Sıfırlayıcı -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(registrations) {
+        for (let registration of registrations) {
+          registration.unregister();
+        }
+      });
+    }
+    if ('caches' in window) {
+      caches.keys().then(function(names) {
+        for (let name of names) caches.delete(name);
+      });
+    }
+  </script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- 1. ÜST NAVİGASYON (HEADER) -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Logo -->
+        <a href="/" class="flex items-center gap-3 group">
+          <span class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center group-hover:scale-105 transition-transform shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 10a6 6 0 0 0-6-6H3v2a6 6 0 0 0 6 6h3"></path>
+              <path d="M12 14a6 6 0 0 1 6-6h3v2a6 6 0 0 1-6 6h-3"></path>
+              <line x1="12" y1="22" x2="12" y2="10"></line>
+            </svg>
+          </span>
+          <span class="text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-brand-700 transition-colors">IoT Sulama</span>
+        </a>
+
+        <!-- Nav Links (Masaüstü) -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
+          <a href="#ozellikler" class="hover:text-brand-700 transition-colors">Özellikler</a>
+          <a href="#nasil-calisir" class="hover:text-brand-700 transition-colors">Nasıl Çalışır?</a>
+          <a href="#urunler" class="hover:text-brand-700 transition-colors">Ürünlerimiz</a>
+          <a href="#projelerimiz" class="hover:text-brand-700 transition-colors">Projelerimiz</a>
+          <a href="#iletisim" class="hover:text-brand-700 transition-colors">İletişim</a>
+        </nav>
+
+        <!-- Auth, CTA ve Mobil Menü Butonu -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div id="nav-auth-container" class="flex items-center gap-2 sm:gap-3">
+            <a href="/login.html" class="px-3 sm:px-4 py-2 text-sm font-bold text-slate-700 hover:text-brand-700 transition-colors">Giriş Yap</a>
+            <a href="#iletisim" class="inline-flex items-center px-3.5 sm:px-4 py-2.5 text-sm font-bold text-white bg-brand-700 hover:bg-brand-800 rounded-xl shadow-sm hover:shadow transition-all">Teklif Al</a>
+          </div>
+          <button id="mobile-menu-btn" type="button" aria-label="Menüyü Aç/Kapat" aria-expanded="false" class="md:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobil Açılır Menü -->
+      <nav id="mobile-nav" class="hidden md:hidden pb-4 pt-2 border-t border-slate-100 flex flex-col gap-1 text-sm font-semibold text-slate-700">
+        <a href="#ozellikler" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-brand-700 transition-colors">Özellikler</a>
+        <a href="#nasil-calisir" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-brand-700 transition-colors">Nasıl Çalışır?</a>
+        <a href="#urunler" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-brand-700 transition-colors">Ürünlerimiz</a>
+        <a href="#projelerimiz" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-brand-700 transition-colors">Projelerimiz</a>
+        <a href="#iletisim" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-brand-700 transition-colors">İletişim</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 2. HERO (GİRİŞ ALANI) -->
+  <section class="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28 bg-gradient-to-b from-brand-50/60 via-slate-50 to-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        
+        <!-- Sol Metin Alanı -->
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-100 text-brand-800 border border-brand-200/80 mb-6">
+            <svg class="w-3.5 h-3.5 text-brand-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+              <rect x="9" y="9" width="6" height="6"></rect>
+              <line x1="9" y1="1" x2="9" y2="4"></line>
+              <line x1="15" y1="1" x2="15" y2="4"></line>
+              <line x1="9" y1="20" x2="9" y2="23"></line>
+              <line x1="15" y1="20" x2="15" y2="23"></line>
+              <line x1="20" y1="9" x2="23" y2="9"></line>
+              <line x1="20" y1="14" x2="23" y2="14"></line>
+              <line x1="1" y1="9" x2="4" y2="9"></line>
+              <line x1="1" y1="14" x2="4" y2="14"></line>
+            </svg>
+            <span>Akıllı Sulama ve IoT Otomasyon Sistemi</span>
+          </div>
+          
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
+            Sahaya Gitmeden, <br>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-700 to-emerald-600">Kuyu Yönetimi Kontrolünüzde.</span>
+          </h1>
+
+          <p class="mt-6 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+            IoT Sulama akıllı otomasyon altyapısı ile kuyu pompalarınızı mobil cihazınızdan veya bilgisayarınızdan tek dokunuşla yönetin. 
+            Akıllı zamanlama ile gece tarifesinden yararlanarak enerji maliyetlerinizi düşürün; kuru çalışma, gerilim dalgalanması ve faz arızalarına karşı motorlarınızı kesintisiz koruma altına alın.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a href="#iletisim" class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-base font-bold text-white bg-brand-700 hover:bg-brand-800 shadow-lg shadow-brand-700/25 hover:shadow-xl hover:shadow-brand-700/35 transition-all">
+              Keşif ve Teklif Talep Edin
+            </a>
+            <a href="/dashboard.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-base font-bold text-slate-800 bg-white hover:bg-slate-100 border border-slate-200 shadow-sm transition-all group">
+              <span>Kontrol Panelini İncele</span>
+              <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </a>
+          </div>
+
+          <!-- İstatistikler -->
+          <div class="mt-12 pt-8 border-t border-slate-200 grid grid-cols-3 gap-4 sm:gap-8">
+            <div>
+              <strong class="block text-2xl sm:text-3xl font-extrabold text-brand-700">%40'a Varan</strong>
+              <span class="text-xs sm:text-sm font-semibold text-slate-500 mt-1 block">Enerji Tasarrufu</span>
+            </div>
+            <div class="border-l border-slate-200 pl-4 sm:pl-8">
+              <strong class="block text-2xl sm:text-3xl font-extrabold text-brand-700">7/24</strong>
+              <span class="text-xs sm:text-sm font-semibold text-slate-500 mt-1 block">Uzaktan Erişim ve Kontrol</span>
+            </div>
+            <div class="border-l border-slate-200 pl-4 sm:pl-8">
+              <strong class="block text-2xl sm:text-3xl font-extrabold text-brand-700">Anlık</strong>
+              <span class="text-xs sm:text-sm font-semibold text-slate-500 mt-1 block">Otomatik Motor Koruması</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sağ Görsel Kartı -->
+        <div class="lg:col-span-5">
+          <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200 group bg-slate-900">
+            <img 
+              src="https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=1000&q=80" 
+              alt="Modern tarımsal sulama ve sürdürülebilir üretim" 
+              class="w-full h-80 sm:h-96 lg:h-[430px] object-cover group-hover:scale-105 transition-transform duration-700 opacity-95"
+              loading="lazy"
+            >
+            <!-- Yüzen Rozet -->
+            <div class="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-white/95 backdrop-blur-md shadow-xl border border-white/60 flex items-center gap-4">
+              <span class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                </svg>
+              </span>
+              <div>
+                <strong class="block text-sm font-bold text-slate-900">Hassas Sulama Yönetimi</strong>
+                <span class="text-xs text-slate-500">Su ve enerji kaynaklarında maksimum verimlilik</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ÖZELLİKLER & AVANTAJLAR -->
+  <section id="ozellikler" class="py-20 lg:py-28 bg-white border-y border-slate-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto">
+        <span class="inline-block text-xs font-bold tracking-wider text-brand-700 uppercase bg-brand-50 px-3.5 py-1.5 rounded-full border border-brand-200 mb-3">NEDEN IOT SULAMA?</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Verimliliği Artıran, İşletme Maliyetlerini Düşüren Teknoloji</h2>
+        <p class="mt-4 text-base sm:text-lg text-slate-600">Geleneksel sulama süreçlerini modernize eden, güvenilir ve ölçeklenebilir otomasyon çözümlerimiz.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-16">
+        
+        <!-- Özellik 1 -->
+        <div class="p-8 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200/80 hover:border-brand-300 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
+          <div class="w-14 h-14 rounded-xl bg-white group-hover:bg-brand-700 shadow-sm border border-slate-200/80 flex items-center justify-center text-brand-700 group-hover:text-white transition-colors">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+          </div>
+          <h3 class="mt-6 text-xl font-bold text-slate-900 group-hover:text-brand-800 transition-colors">Uzaktan Tek Tuşla Kontrol</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-600">Kuyu sahasına fiziksel olarak gitmeye gerek kalmadan, mobil cihazınız veya bilgisayarınız üzerinden sulama pompalarını güvenle başlatın ve durdurun.</p>
+        </div>
+
+        <!-- Özellik 2 -->
+        <div class="p-8 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200/80 hover:border-brand-300 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
+          <div class="w-14 h-14 rounded-xl bg-white group-hover:bg-brand-700 shadow-sm border border-slate-200/80 flex items-center justify-center text-brand-700 group-hover:text-white transition-colors">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </div>
+          <h3 class="mt-6 text-xl font-bold text-slate-900 group-hover:text-brand-800 transition-colors">Gece Tarifesi (T3) Zamanlayıcısı</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-600">Sulama sürelerini önceden planlayarak düşük maliyetli gece tarifesi saatlerinde otomatik çalışmasını sağlayın ve elektrik giderlerinizi optimize edin.</p>
+        </div>
+
+        <!-- Özellik 3 -->
+        <div class="p-8 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200/80 hover:border-brand-300 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
+          <div class="w-14 h-14 rounded-xl bg-white group-hover:bg-brand-700 shadow-sm border border-slate-200/80 flex items-center justify-center text-brand-700 group-hover:text-white transition-colors">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+          </div>
+          <h3 class="mt-6 text-xl font-bold text-slate-900 group-hover:text-brand-800 transition-colors">Akıllı Emniyet ve Motor Koruması</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-600">Kuyu su seviyesi düştüğünde veya şebeke voltajı güvenli aralığın dışına çıktığında sistem pompayı otomatik durdurarak motor hasarlarını önler.</p>
+        </div>
+
+        <!-- Özellik 4 -->
+        <div class="p-8 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200/80 hover:border-brand-300 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
+          <div class="w-14 h-14 rounded-xl bg-white group-hover:bg-brand-700 shadow-sm border border-slate-200/80 flex items-center justify-center text-brand-700 group-hover:text-white transition-colors">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path>
+              <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path>
+              <circle cx="12" cy="12" r="2"></circle>
+              <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path>
+              <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path>
+            </svg>
+          </div>
+          <h3 class="mt-6 text-xl font-bold text-slate-900 group-hover:text-brand-800 transition-colors">LoRa Haberleşme ile Sıfır Hat Maliyeti</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-600">Birden fazla kuyuyu tek merkezden yönetin. Her kuyu için ayrı SIM kart maliyetine katlanmadan 10 km açık alan menzilli radyo haberleşmesiyle kesintisiz iletişim kurun.</p>
+        </div>
+
+        <!-- Özellik 5 -->
+        <div class="p-8 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200/80 hover:border-brand-300 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
+          <div class="w-14 h-14 rounded-xl bg-white group-hover:bg-brand-700 shadow-sm border border-slate-200/80 flex items-center justify-center text-brand-700 group-hover:text-white transition-colors">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </div>
+          <h3 class="mt-6 text-xl font-bold text-slate-900 group-hover:text-brand-800 transition-colors">Kapsamlı Sulama ve Tüketim Kayıtları</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-600">Hangi parselin ne zaman ve ne kadar süre sulandığını geriye dönük inceleyin; su ve enerji tüketiminizi şeffaf raporlarla kontrol altında tutun.</p>
+        </div>
+
+        <!-- Özellik 6 -->
+        <div class="p-8 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200/80 hover:border-brand-300 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
+          <div class="w-14 h-14 rounded-xl bg-white group-hover:bg-brand-700 shadow-sm border border-slate-200/80 flex items-center justify-center text-brand-700 group-hover:text-white transition-colors">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+          <h3 class="mt-6 text-xl font-bold text-slate-900 group-hover:text-brand-800 transition-colors">Mevcut Pano Altyapısıyla Tam Uyum</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-600">Mevcut elektrik panonuzdaki şalter ve manuel kontrol butonları işlevini eksiksiz korur. Sistem, altyapıya müdahale etmeden akıllı kontrol modülü olarak entegre edilir.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. NASIL ÇALIŞIR? -->
+  <section id="nasil-calisir" class="py-20 lg:py-28 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto">
+        <span class="inline-block text-xs font-bold tracking-wider text-brand-700 uppercase bg-brand-100/70 px-3.5 py-1.5 rounded-full border border-brand-200 mb-3">3 ADIMDA HIZLI DEVREYE ALMA</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Mevcut Altyapınızı Dakikalar İçinde Akıllı Sisteme Dönüştürün</h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8 mt-16">
+        
+        <div class="relative p-8 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 rounded-xl bg-brand-700 text-white font-extrabold text-xl flex items-center justify-center shadow-md shadow-brand-700/20 mb-6">1</div>
+          <h3 class="text-xl font-bold text-slate-900 mb-3">Pano Entegrasyonu</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">IoT Sulama kontrol modülü, mevcut kuyu panonuzun içerisine elektrik tesisatını bozmadan emniyetle entegre edilir.</p>
+        </div>
+
+        <div class="relative p-8 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 rounded-xl bg-brand-700 text-white font-extrabold text-xl flex items-center justify-center shadow-md shadow-brand-700/20 mb-6">2</div>
+          <h3 class="text-xl font-bold text-slate-900 mb-3">Yönetim Paneline Erişim</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Web veya mobil tarayıcınızdan güvenli hesabınızla oturum açın; kuyu durumunu, şebeke voltajını ve sinyal kalitesini anlık izleyin.</p>
+        </div>
+
+        <div class="relative p-8 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 rounded-xl bg-brand-700 text-white font-extrabold text-xl flex items-center justify-center shadow-md shadow-brand-700/20 mb-6">3</div>
+          <h3 class="text-xl font-bold text-slate-900 mb-3">Planlı ve Güvenli Sulama</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">İstediğiniz çalışma süresini belirleyip komutu verin. Süre tamamlandığında veya olası bir arızada sistem pompayı otomatik olarak emniyete alır.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ÜRÜN MODELLERİ -->
+  <section id="urunler" class="py-20 lg:py-28 bg-white border-t border-slate-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto">
+        <span class="inline-block text-xs font-bold tracking-wider text-brand-700 uppercase bg-brand-50 px-3.5 py-1.5 rounded-full border border-brand-200 mb-3">ÜRÜN SEÇENEKLERİ</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">İhtiyacınıza Uygun IoT Sulama Çözümü</h2>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mt-16">
+        
+        <!-- Ürün 1: Solo Kuyu -->
+        <div class="p-8 sm:p-10 rounded-3xl bg-slate-50 border border-slate-200 flex flex-col justify-between hover:shadow-xl hover:border-slate-300 transition-all">
+          <div>
+            <span class="inline-block text-xs font-bold text-slate-600 bg-slate-200/80 px-3 py-1 rounded-full mb-4">Standart Paket</span>
+            <h3 class="text-2xl font-bold text-slate-900">IoT Sulama Solo Kuyu Modülü</h3>
+            <p class="mt-3 text-sm text-slate-600 leading-relaxed">Tek kuyu noktasına sahip ve GSM/internet kapsama alanında bulunan sahalar için pratik ve ekonomik otomasyon çözümü.</p>
+            
+            <ul class="mt-8 space-y-3.5 text-sm text-slate-700 font-medium">
+              <li class="flex items-center gap-3">
+                <span class="w-5 h-5 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center shrink-0">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                Mobil ve Web Panelinden Uzaktan Kontrol
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-5 h-5 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center shrink-0">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                15 Dk - 12 Saat Hassas Zamanlayıcı
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-5 h-5 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center shrink-0">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                Otomatik Kuru Çalışma ve Emniyet Koruması
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-5 h-5 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center shrink-0">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                Gerçek Zamanlı Şebeke Voltajı ve Akım İzleme
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-10">
+            <a href="#iletisim" class="block w-full py-3.5 text-center rounded-xl font-bold text-sm text-slate-800 bg-white hover:bg-slate-100 border border-slate-300 shadow-sm transition-all">
+              Teklif Talep Et
+            </a>
+          </div>
+        </div>
+
+        <!-- Ürün 2: LoRa İstasyonu -->
+        <div class="p-8 sm:p-10 rounded-3xl bg-gradient-to-br from-brand-950 via-slate-900 to-slate-950 text-white border-2 border-brand-500 shadow-2xl relative flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-xs font-bold text-brand-950 bg-brand-400 px-3 py-1 rounded-full mb-4">Kurumsal & Çoklu Kuyu Paketi</span>
+            <h3 class="text-2xl font-bold text-white">IoT Sulama LoRa Ağ İstasyonu</h3>
+            <p class="mt-3 text-sm text-slate-300 leading-relaxed">Geniş arazilerde birden fazla kuyuyu ek hat maliyeti olmadan tek merkezden yönetmek isteyen işletmeler ve kullanıcılar için.</p>
+            
+            <ul class="mt-8 space-y-3.5 text-sm text-slate-200 font-medium">
+              <li class="flex items-center gap-3">
+                <span class="w-5 h-5 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center shrink-0">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                10 Km Açık Alan Radyo Haberleşme Menzili
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-5 h-5 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center shrink-0">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                Tek Merkezden Çoklu ve Ölçeklenebilir Kuyu Yönetimi
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-5 h-5 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center shrink-0">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                Uç Noktalarda SIM Kartsız Haberleşme Altyapısı
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-5 h-5 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center shrink-0">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                Toprak Nemi ve Su Seviyesi Sensör Entegrasyonu
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-10">
+            <a href="#iletisim" class="block w-full py-3.5 text-center rounded-xl font-bold text-sm text-slate-950 bg-brand-500 hover:bg-brand-400 shadow-lg shadow-brand-500/30 transition-all">
+              Teklif Talep Et
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 5.5 PROJELERİMİZ (YAKINDA) -->
+  <section id="projelerimiz" class="py-20 lg:py-24 bg-slate-50 border-t border-slate-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto">
+        <span class="inline-block text-xs font-bold tracking-wider text-brand-700 uppercase bg-brand-50 px-3.5 py-1.5 rounded-full border border-brand-200 mb-3">PROJELERİMİZ</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Referans Uygulamalarımız</h2>
+      </div>
+
+      <div class="mt-12 max-w-3xl mx-auto p-12 rounded-3xl border-2 border-dashed border-slate-300 bg-white/80 text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </div>
+        <p class="text-sm font-semibold text-slate-500">Tamamlanan saha kurulumlarımız ve referans projelerimiz çok yakında burada paylaşılacaktır.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. İLETİŞİM & SİPARİŞ FORMU -->
+  <section id="iletisim" class="py-20 lg:py-28 bg-slate-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-gradient-to-br from-brand-950 via-slate-900 to-slate-950 rounded-3xl shadow-2xl overflow-hidden grid lg:grid-cols-12 border border-slate-800">
+        
+        <!-- Sol Bilgi Alanı -->
+        <div class="lg:col-span-5 p-8 sm:p-12 text-white flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-xs font-bold tracking-wider text-brand-400 uppercase bg-brand-950/80 px-3.5 py-1.5 rounded-full border border-brand-800 mb-4">BİZE ULAŞIN</span>
+            <h2 class="text-3xl font-extrabold tracking-tight">Sahanıza Özel Çözüm İçin Görüşelim</h2>
+            <p class="mt-4 text-sm text-slate-300 leading-relaxed">Kuyunuzun elektrik altyapısı, derinliği ve konumuna göre en verimli otomasyon çözümünü birlikte planlayalım.</p>
+
+            <div class="mt-10 space-y-6">
+              <div class="flex items-center gap-4">
+                <span class="w-12 h-12 rounded-xl bg-white/10 text-brand-400 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                  </svg>
+                </span>
+                <div>
+                  <strong class="block text-xs text-slate-400 uppercase tracking-wider">Telefon</strong>
+                  <a href="tel:+905000000000" class="text-base font-bold text-white hover:text-brand-400 transition-colors">0500 000 00 00</a>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <span class="w-12 h-12 rounded-xl bg-white/10 text-brand-400 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                  </svg>
+                </span>
+                <div>
+                  <strong class="block text-xs text-slate-400 uppercase tracking-wider">E-Posta</strong>
+                  <a href="mailto:iletisim@ornekalanadi.com" class="text-base font-bold text-white hover:text-brand-400 transition-colors">iletisim@ornekalanadi.com</a>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <span class="w-12 h-12 rounded-xl bg-white/10 text-brand-400 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                </span>
+                <div>
+                  <strong class="block text-xs text-slate-400 uppercase tracking-wider">Hizmet Kapsamı</strong>
+                  <span class="text-base font-bold text-white">Türkiye Geneli Kurulum ve Teknik Destek</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-slate-800 text-xs text-slate-400">
+            Hızlı keşif ve aynı gün teknik danışmanlık desteği.
+          </div>
+        </div>
+
+        <!-- Sağ Form Alanı -->
+        <div class="lg:col-span-7 bg-white p-8 sm:p-12 flex flex-col justify-center">
+          <form id="contact-form" class="space-y-5">
+            <h3 class="text-2xl font-bold text-slate-900 mb-2">Ücretsiz Keşif ve Teklif Formu</h3>
+            <p class="text-xs text-slate-500 mb-4">Bilgilerinizi bırakın, teknik ekibimiz en kısa sürede dönüş yapsın.</p>
+
+            <div id="contact-feedback" class="hidden p-3.5 rounded-xl text-xs font-semibold border"></div>
+            
+            <div>
+              <label for="contact-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Ad Soyad</label>
+              <input type="text" id="contact-name" placeholder="Örn: Ahmet Yılmaz" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-transparent text-sm">
+            </div>
+
+            <div>
+              <label for="contact-tel" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Telefon Numarası</label>
+              <input type="tel" id="contact-tel" placeholder="05XX XXX XX XX" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-transparent text-sm">
+            </div>
+
+            <div>
+              <label for="contact-location" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">İl / İlçe / Bölge</label>
+              <input type="text" id="contact-location" placeholder="Örn: Konya / Çumra" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-transparent text-sm">
+            </div>
+
+            <div>
+              <label for="contact-wells" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Kuyu Sayısı</label>
+              <select id="contact-wells" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-transparent text-sm bg-white">
+                <option value="1">1 Kuyu</option>
+                <option value="2-3">2 - 3 Kuyu</option>
+                <option value="4+">4 ve Üzeri Kuyu</option>
+              </select>
+            </div>
+
+            <button id="contact-submit-btn" type="submit" class="w-full py-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-base shadow-lg shadow-brand-700/25 hover:shadow-xl transition-all cursor-pointer disabled:opacity-60">
+              Bilgi ve Teklif Talep Et
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-xl bg-[#dcfce7] text-[#15803d] flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 10a6 6 0 0 0-6-6H3v2a6 6 0 0 0 6 6h3"></path>
+              <path d="M12 14a6 6 0 0 1 6-6h3v2a6 6 0 0 1-6 6h-3"></path>
+              <line x1="12" y1="22" x2="12" y2="10"></line>
+            </svg>
+          </span>
+          <span class="text-xl font-bold text-white tracking-tight">IoT Sulama</span>
+          <span class="text-xs text-slate-400 ml-2">Akıllı kuyu sulama ve uzaktan otomasyon çözümleri.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-6 text-sm font-semibold">
+          <a href="#ozellikler" class="hover:text-white transition-colors">Özellikler</a>
+          <a href="#urunler" class="hover:text-white transition-colors">Ürünler</a>
+          <a href="#projelerimiz" class="hover:text-white transition-colors">Projelerimiz</a>
+          <a href="/login.html" class="hover:text-white transition-colors">Kullanıcı Girişi</a>
+          <a href="tel:+905000000000" class="hover:text-white transition-colors">0500 000 00 00</a>
+          <a href="mailto:iletisim@ornekalanadi.com" class="hover:text-white transition-colors">iletisim@ornekalanadi.com</a>
+        </div>
+      </div>
+      <div class="pt-8 text-center md:text-left text-xs text-slate-500">
+        <p>© 2026 IoT Sulama. Tüm Hakları Saklıdır.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Etkileşim ve Oturum Senkronizasyonu -->
+  <script>
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Mobil Menü Aç/Kapat
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileNav = document.getElementById('mobile-nav');
+    if (mobileMenuBtn && mobileNav) {
+      mobileMenuBtn.addEventListener('click', () => {
+        const isHidden = mobileNav.classList.toggle('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+      });
+      mobileNav.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileNav.classList.add('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    // İletişim Formu Gönderimi
+    const contactForm = document.getElementById('contact-form');
+    const contactFeedback = document.getElementById('contact-feedback');
+    const contactSubmitBtn = document.getElementById('contact-submit-btn');
+
+    if (contactForm) {
+      contactForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (contactFeedback) contactFeedback.classList.add('hidden');
+        if (contactSubmitBtn) {
+          contactSubmitBtn.disabled = true;
+          contactSubmitBtn.textContent = 'Gönderiliyor...';
+        }
+
+        const payload = {
+          ad_soyad: document.getElementById('contact-name')?.value || '',
+          telefon: document.getElementById('contact-tel')?.value || '',
+          konum: document.getElementById('contact-location')?.value || '',
+          kuyu_sayisi: document.getElementById('contact-wells')?.value || '1'
+        };
+
+        try {
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (contactFeedback) {
+            contactFeedback.classList.remove('hidden');
+            if (res.ok && data.success) {
+              contactFeedback.className = 'p-3.5 rounded-xl text-xs font-semibold border bg-emerald-50 border-emerald-200 text-emerald-800';
+              contactFeedback.textContent = data.message || 'Talebiniz başarıyla alındı. En kısa sürede sizinle iletişime geçeceğiz.';
+              contactForm.reset();
+            } else {
+              contactFeedback.className = 'p-3.5 rounded-xl text-xs font-semibold border bg-red-50 border-red-200 text-red-700';
+              contactFeedback.textContent = data.error || 'Talebiniz gönderilirken bir hata oluştu. Lütfen bilgilerinizi kontrol edin.';
+            }
+          }
+        } catch (err) {
+          if (contactFeedback) {
+            contactFeedback.classList.remove('hidden');
+            contactFeedback.className = 'p-3.5 rounded-xl text-xs font-semibold border bg-red-50 border-red-200 text-red-700';
+            contactFeedback.textContent = 'Bağlantı hatası oluştu. Lütfen daha sonra tekrar deneyin.';
+          }
+        } finally {
+          if (contactSubmitBtn) {
+            contactSubmitBtn.disabled = false;
+            contactSubmitBtn.textContent = 'Bilgi ve Teklif Talep Et';
+          }
+        }
+      });
+    }
+
+    // Giriş Yapıldıysa Üst Menüde Kullanıcı Adını Göster
+    (async function syncAuthNav() {
+      const container = document.getElementById('nav-auth-container');
+      if (!container) return;
+      const token = localStorage.getItem('agro_token');
+      try {
+        const headers = token ? { 'Authorization': 'Bearer ' + token } : {};
+        const res = await fetch('/api/auth/me', { headers });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.authenticated && data.user) {
+            const fullName = escapeHtml(data.user.ad_soyad || 'Kullanıcı');
+            container.innerHTML = `
+              <div class="flex items-center gap-2">
+                <a href="/dashboard.html" class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-brand-50 border border-brand-200 text-sm font-bold text-brand-900 hover:bg-brand-100 hover:border-brand-300 transition-all shadow-sm group">
+                  <span class="w-7 h-7 rounded-lg bg-brand-700 text-white flex items-center justify-center text-xs font-black shadow-sm group-hover:scale-105 transition-transform">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                  </span>
+                  <span class="tracking-tight">${fullName}</span>
+                  <span class="text-xs text-brand-600 font-bold ml-0.5 hidden sm:inline">(Kontrol Paneli →)</span>
+                </a>
+                <button id="nav-btn-logout" class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors" title="Güvenli Çıkış">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                </button>
+              </div>
+            `;
+            const logoutBtn = document.getElementById('nav-btn-logout');
+            if (logoutBtn) {
+              logoutBtn.addEventListener('click', async () => {
+                try {
+                  const logoutHeaders = token ? { 'Authorization': 'Bearer ' + token } : {};
+                  await fetch('/api/auth/logout', { method: 'POST', headers: logoutHeaders });
+                } catch (e) {}
+                localStorage.removeItem('agro_token');
+                document.cookie = 'session_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+                window.location.reload();
+              });
+            }
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IoT Sulama | Güvenli Kullanıcı Girişi</title>
+  
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <meta name="theme-color" content="#15803d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+
+  <!-- Eski Servis Çalışanı ve Önbellek Sıfırlayıcı -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(registrations) {
+        for (let registration of registrations) {
+          registration.unregister();
+        }
+      });
+    }
+    if ('caches' in window) {
+      caches.keys().then(function(names) {
+        for (let name of names) caches.delete(name);
+      });
+    }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between items-center p-4 sm:p-6 font-sans antialiased selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- Üst Logo / Başlık -->
+  <header class="w-full max-w-md flex items-center justify-between py-4">
+    <a href="/" class="flex items-center gap-2.5 text-slate-300 hover:text-white transition-colors group">
+      <div class="w-10 h-10 rounded-xl bg-[#dcfce7] text-[#15803d] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 10a6 6 0 0 0-6-6H3v2a6 6 0 0 0 6 6h3"></path>
+          <path d="M12 14a6 6 0 0 1 6-6h3v2a6 6 0 0 1-6 6h-3"></path>
+          <line x1="12" y1="22" x2="12" y2="10"></line>
+        </svg>
+      </div>
+      <div>
+        <span class="text-lg font-black tracking-tight text-white block leading-tight">IoT Sulama</span>
+        <span class="text-[10px] text-slate-400 font-medium">Güvenli Kullanıcı Girişi</span>
+      </div>
+    </a>
+
+    <a href="/" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-semibold flex items-center gap-1.5 transition-all">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+      </svg>
+      <span>Ana Sayfaya Dön</span>
+    </a>
+  </header>
+
+  <!-- Ana Kart -->
+  <main class="w-full max-w-md my-auto">
+    <div class="bg-slate-900/90 border border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-md">
+      
+      <!-- Hata & Bilgi Bildirim Kutusu -->
+      <div id="alert-box" class="hidden mb-6 p-3.5 rounded-2xl text-xs font-medium border flex items-start gap-2.5 transition-all">
+        <span id="alert-icon" class="shrink-0 mt-0.5"></span>
+        <div id="alert-text" class="flex-1 leading-relaxed"></div>
+      </div>
+
+      <!-- Zaten Giriş Yapılmışsa Bilgi Bannerı -->
+      <div id="already-logged-banner" class="hidden mb-5 p-3 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-xs text-slate-200 flex items-center justify-between gap-3 shadow-lg">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/30">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          </span>
+          <div>
+            <span class="block font-bold text-white text-xs" id="already-user-name">Kullanıcı</span>
+            <span class="block text-[11px] text-emerald-400 font-medium">Oturumunuz açık durumda</span>
+          </div>
+        </div>
+        <a href="/dashboard.html" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shrink-0 transition-colors shadow">
+          Panele Git →
+        </a>
+      </div>
+
+      <!-- 1. GİRİŞ & KAYIT SEKMELERİ (Kurtarma modu değilse görünür) -->
+      <div id="auth-tabs" class="grid grid-cols-2 p-1 bg-slate-950/70 border border-slate-800 rounded-2xl mb-6">
+        <button id="tab-login-btn" class="py-2.5 text-xs font-bold rounded-xl transition-all bg-emerald-500 text-slate-950 shadow-md">
+          Giriş Yap
+        </button>
+        <button id="tab-register-btn" class="py-2.5 text-xs font-bold rounded-xl transition-all text-slate-400 hover:text-slate-200">
+          Yeni Hesap Talebi
+        </button>
+      </div>
+
+      <!-- 2. GİRİŞ FORMU -->
+      <form id="form-login" class="space-y-4">
+        <div>
+          <label for="login-phone" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+            Telefon Numarası
+          </label>
+          <div class="relative">
+            <input 
+              type="tel" 
+              id="login-phone" 
+              placeholder="05XX XXX XX XX" 
+              required
+              autocomplete="tel"
+              class="w-full px-4 py-3.5 bg-slate-950/80 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent font-medium"
+            >
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="login-pass" class="text-xs font-bold text-slate-400 uppercase tracking-wider">
+              Şifre
+            </label>
+            <button type="button" id="btn-show-recovery" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors">
+              Numaram değişti / Hesap kurtarma
+            </button>
+          </div>
+          <input 
+            type="password" 
+            id="login-pass" 
+            placeholder="••••••••" 
+            required
+            autocomplete="current-password"
+            class="w-full px-4 py-3.5 bg-slate-950/80 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent font-medium"
+          >
+        </div>
+
+        <button 
+          type="submit" 
+          id="btn-login-submit"
+          class="w-full py-4 mt-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:brightness-105 active:scale-[0.99] text-slate-950 font-black text-sm tracking-wide shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+        >
+          <span>GİRİŞ YAP</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </form>
+
+      <!-- 3. KAYIT FORMU (SMS DOĞRULAMALI) -->
+      <form id="form-register" class="space-y-4 hidden">
+        <!-- Geçici Devre Dışı Bildirimi -->
+        <div id="register-disabled-banner" class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/40 text-amber-200 text-xs leading-relaxed flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <div>
+            <strong class="block text-amber-300 font-bold mb-0.5">Çevrimiçi Kayıt Geçici Olarak Kapalıdır</strong>
+            <span>Yeni kullanıcı tanımlamaları yetkili ekibimiz tarafından yapılmaktadır. Hesap oluşturmak için <a href="/#iletisim" class="underline text-amber-300 hover:text-white font-semibold">iletişim bölümünden</a> bizimle irtibata geçebilirsiniz.</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="reg-name" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+            Ad Soyad
+          </label>
+          <input 
+            type="text" 
+            id="reg-name" 
+            placeholder="Örn: Ahmet Yılmaz" 
+            required
+            disabled
+            autocomplete="name"
+            class="w-full px-4 py-3.5 bg-slate-950/80 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent font-medium opacity-50 cursor-not-allowed"
+          >
+        </div>
+
+        <div>
+          <label for="reg-phone" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+            Telefon Numarası
+          </label>
+          <div class="flex gap-2">
+            <input 
+              type="tel" 
+              id="reg-phone" 
+              placeholder="05XX XXX XX XX" 
+              required
+              disabled
+              autocomplete="tel"
+              class="flex-1 px-4 py-3.5 bg-slate-950/80 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent font-medium opacity-50 cursor-not-allowed"
+            >
+            <button 
+              type="button" 
+              id="btn-send-otp"
+              disabled
+              class="px-4 py-3.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded-xl text-xs font-bold whitespace-nowrap transition-all opacity-50 cursor-not-allowed"
+            >
+              Kodu Gönder
+            </button>
+          </div>
+        </div>
+
+        <!-- SMS Doğrulama Kodu Alanı (Kod gönderilince açılır) -->
+        <div id="otp-container" class="hidden p-4 rounded-2xl bg-emerald-950/20 border border-emerald-500/30 space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="reg-otp" class="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>SMS Doğrulama Kodu</span>
+            </label>
+            <span id="otp-timer" class="text-[11px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">03:00</span>
+          </div>
+
+          <input 
+            type="text" 
+            id="reg-otp" 
+            placeholder="6 Haneli Kodu Girin" 
+            maxlength="6"
+            autocomplete="one-time-code"
+            inputmode="numeric"
+            class="w-full px-4 py-3 bg-slate-950 border border-emerald-500/50 rounded-xl text-center text-white placeholder-slate-600 font-mono text-lg tracking-widest font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          >
+          
+          <div id="demo-sms-badge" class="hidden text-[11px] text-emerald-300/90 bg-emerald-500/10 p-2 rounded-lg flex items-center gap-1.5 leading-tight">
+            <svg class="w-3.5 h-3.5 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span id="demo-sms-text"></span>
+          </div>
+        </div>
+
+        <div>
+          <label for="reg-pass" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+            Şifre (En az 4 karakter)
+          </label>
+          <input 
+            type="password" 
+            id="reg-pass" 
+            placeholder="••••••••" 
+            required
+            disabled
+            minlength="4"
+            autocomplete="new-password"
+            class="w-full px-4 py-3.5 bg-slate-950/80 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent font-medium opacity-50 cursor-not-allowed"
+          >
+        </div>
+
+        <button 
+          type="submit" 
+          id="btn-register-submit"
+          disabled
+          class="w-full py-4 mt-2 rounded-2xl bg-slate-800 text-slate-400 border border-slate-700 font-black text-sm tracking-wide transition-all flex items-center justify-center gap-2 opacity-50 cursor-not-allowed"
+        >
+          <span>KAYIT İŞLEMİ GEÇİCİ OLARAK KAPALIDIR</span>
+        </button>
+      </form>
+
+      <!-- 4. NUMARA KAYBI & HESAP KURTARMA FORMU -->
+      <div id="view-recovery" class="hidden">
+        <div class="mb-5 pb-4 border-b border-slate-800">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 mb-2">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>Hesap Kurtarma ve Numara Güncelleme</span>
+          </div>
+          <h2 class="text-lg font-bold text-white tracking-tight">Telefon Numarama Erişimim Yok</h2>
+          <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+            Telefon numaranız değiştiyse veya hattınıza erişemiyorsanız, kayıt sırasında size iletilen <strong>Kurtarma Anahtarı</strong> ile yeni numaranızı tanımlayabilirsiniz.
+          </p>
+        </div>
+
+        <form id="form-recovery" class="space-y-4">
+          <div>
+            <label for="rec-old-phone" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+              Eski Kayıtlı Telefon Numarası
+            </label>
+            <input 
+              type="tel" 
+              id="rec-old-phone" 
+              placeholder="Eski Numaranız (05XX...)" 
+              required
+              class="w-full px-4 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium"
+            >
+          </div>
+
+          <div>
+            <label for="rec-code" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+              Kurtarma Anahtarı (12 Haneli Kod)
+            </label>
+            <input 
+              type="text" 
+              id="rec-code" 
+              placeholder="Örn: AGRO-7K4M-9P2X" 
+              required
+              class="w-full px-4 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-emerald-400 font-mono tracking-wider text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 uppercase font-bold"
+            >
+          </div>
+
+          <div>
+            <label for="rec-new-phone" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+              Yeni Telefon Numaranız
+            </label>
+            <input 
+              type="tel" 
+              id="rec-new-phone" 
+              placeholder="Yeni Numaranız (05XX...)" 
+              required
+              class="w-full px-4 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium"
+            >
+          </div>
+
+          <div>
+            <label for="rec-new-pass" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+              Yeni Şifreniz
+            </label>
+            <input 
+              type="password" 
+              id="rec-new-pass" 
+              placeholder="Yeni Şifreniz (En az 6 karakter)" 
+              required
+              minlength="6"
+              class="w-full px-4 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium"
+            >
+          </div>
+
+          <button 
+            type="submit" 
+            id="btn-recovery-submit"
+            class="w-full py-4 mt-2 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:brightness-105 active:scale-[0.99] text-slate-950 font-black text-sm tracking-wide shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+          >
+            <span>HESABI VE NUMARAYI GÜNCELLE</span>
+          </button>
+
+          <button 
+            type="button" 
+            id="btn-back-to-login" 
+            class="w-full py-2.5 text-xs font-bold text-slate-400 hover:text-white transition-colors"
+          >
+            ← Giriş Ekranına Dön
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- 5. ÖNEMLİ: KURTARMA ANAHTARI BİLDİRİM MODALI (Kayıt / Kurtarma Sonrası) -->
+  <div id="modal-recovery-code" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative overflow-hidden">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-4">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+
+      <h3 class="text-xl font-extrabold text-white tracking-tight">Kurtarma Anahtarınız</h3>
+      <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+        Telefon numaranız değiştiğinde veya hattınıza erişemediğinizde hesabınıza <strong>yalnızca bu anahtarla</strong> yeniden erişebilirsiniz. Lütfen güvenli bir yere kaydediniz.
+      </p>
+
+      <div class="my-5 p-4 bg-slate-950 border border-emerald-500/30 rounded-2xl flex items-center justify-between">
+        <span id="display-recovery-code" class="text-lg sm:text-xl font-black font-mono text-emerald-400 tracking-wider">
+          AGRO-XXXX-XXXX
+        </span>
+        <button 
+          id="btn-copy-code" 
+          type="button"
+          class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold hover:bg-emerald-400 transition-colors flex items-center gap-1.5"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span id="copy-btn-text">Kopyala</span>
+        </button>
+      </div>
+
+      <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-[11px] text-amber-300 leading-normal mb-6 flex items-start gap-2">
+        <svg class="w-4 h-4 shrink-0 mt-0.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>Bu kod hesabınıza özeldir ve yalnızca bir kez görüntülenir. Lütfen gizli tutunuz.</span>
+      </div>
+
+      <button 
+        id="btn-ack-recovery" 
+        type="button"
+        class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm tracking-wide shadow-lg shadow-emerald-500/30 transition-all cursor-pointer"
+      >
+        KAYDETTİM, KONTROL PANELİNE GİT →
+      </button>
+    </div>
+  </div>
+
+  <!-- Alt Bilgi -->
+  <footer class="w-full max-w-md text-center py-4 text-[11px] text-slate-500">
+    <p>IoT Sulama Güvenlik Altyapısı • Şifreli Oturum ve Yetki Koruması</p>
+  </footer>
+
+  <!-- İstemci Mantığı -->
+  <script>
+    const alertBox = document.getElementById('alert-box');
+    const alertText = document.getElementById('alert-text');
+    const alertIcon = document.getElementById('alert-icon');
+    
+    const authTabs = document.getElementById('auth-tabs');
+    const tabLoginBtn = document.getElementById('tab-login-btn');
+    const tabRegisterBtn = document.getElementById('tab-register-btn');
+    const formLogin = document.getElementById('form-login');
+    const formRegister = document.getElementById('form-register');
+    const viewRecovery = document.getElementById('view-recovery');
+
+    const btnShowRecovery = document.getElementById('btn-show-recovery');
+    const btnBackToLogin = document.getElementById('btn-back-to-login');
+
+    const modalRecovery = document.getElementById('modal-recovery-code');
+    const displayRecoveryCode = document.getElementById('display-recovery-code');
+    const btnCopyCode = document.getElementById('btn-copy-code');
+    const copyBtnText = document.getElementById('copy-btn-text');
+    const btnAckRecovery = document.getElementById('btn-ack-recovery');
+
+    let currentRecoveryCode = '';
+
+    // URL parametresinde ?tab=register varsa kayıt sekmesini aç
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('tab') === 'register') {
+      switchTab('register');
+    }
+
+    // Sekme Değiştirme
+    tabLoginBtn.addEventListener('click', () => switchTab('login'));
+    tabRegisterBtn.addEventListener('click', () => switchTab('register'));
+
+    function switchTab(mode) {
+      hideAlert();
+      viewRecovery.classList.add('hidden');
+      authTabs.classList.remove('hidden');
+
+      if (mode === 'login') {
+        tabLoginBtn.className = 'py-2.5 text-xs font-bold rounded-xl transition-all bg-emerald-500 text-slate-950 shadow-md';
+        tabRegisterBtn.className = 'py-2.5 text-xs font-bold rounded-xl transition-all text-slate-400 hover:text-slate-200';
+        formLogin.classList.remove('hidden');
+        formRegister.classList.add('hidden');
+      } else {
+        tabRegisterBtn.className = 'py-2.5 text-xs font-bold rounded-xl transition-all bg-emerald-500 text-slate-950 shadow-md';
+        tabLoginBtn.className = 'py-2.5 text-xs font-bold rounded-xl transition-all text-slate-400 hover:text-slate-200';
+        formRegister.classList.remove('hidden');
+        formLogin.classList.add('hidden');
+      }
+    }
+
+    // Kurtarma Görünümüne Geçiş
+    btnShowRecovery.addEventListener('click', () => {
+      hideAlert();
+      authTabs.classList.add('hidden');
+      formLogin.classList.add('hidden');
+      formRegister.classList.add('hidden');
+      viewRecovery.classList.remove('hidden');
+    });
+
+    btnBackToLogin.addEventListener('click', () => {
+      switchTab('login');
+    });
+
+    // Bildirim Gösterimi
+    function showAlert(msg, isError = true) {
+      alertBox.classList.remove('hidden');
+      alertText.textContent = msg;
+      if (isError) {
+        alertBox.className = 'mb-6 p-3.5 rounded-2xl text-xs font-semibold bg-red-500/10 border border-red-500/30 text-red-400 flex items-start gap-2.5';
+        alertIcon.innerHTML = `<svg class="w-4 h-4 text-red-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+      } else {
+        alertBox.className = 'mb-6 p-3.5 rounded-2xl text-xs font-semibold bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-start gap-2.5';
+        alertIcon.innerHTML = `<svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+      }
+    }
+
+    function hideAlert() {
+      alertBox.classList.add('hidden');
+    }
+
+    // Telefon Girdi Formatlama (05XX XXX XX XX)
+    function formatPhoneInput(e) {
+      let val = e.target.value.replace(/\D/g, '');
+      if (val.length > 11) val = val.substring(0, 11);
+      
+      let formatted = '';
+      if (val.length > 0) {
+        formatted = val.substring(0, 4);
+        if (val.length > 4) formatted += ' ' + val.substring(4, 7);
+        if (val.length > 7) formatted += ' ' + val.substring(7, 9);
+        if (val.length > 9) formatted += ' ' + val.substring(9, 11);
+      }
+      e.target.value = formatted;
+    }
+
+    ['login-phone', 'reg-phone', 'rec-old-phone', 'rec-new-phone'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', formatPhoneInput);
+    });
+
+    // Eğer zaten geçerli bir oturum varsa üstte bilgi bannerı göster (formu engelleme)
+    (async () => {
+      const existingToken = localStorage.getItem('agro_token');
+      try {
+        const headers = existingToken ? { 'Authorization': `Bearer ${existingToken}` } : {};
+        const res = await fetch('/api/auth/me', { headers });
+        const d = await res.json();
+        if (d.authenticated && d.user) {
+          const banner = document.getElementById('already-logged-banner');
+          const nameEl = document.getElementById('already-user-name');
+          if (banner && nameEl) {
+            nameEl.textContent = d.user.ad_soyad || 'Kullanıcı';
+            banner.classList.remove('hidden');
+          }
+        }
+      } catch (e) {}
+    })();
+
+    // 1. Giriş Formu Gönderimi
+    formLogin.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+      const btn = document.getElementById('btn-login-submit');
+      btn.disabled = true;
+
+      try {
+        const telefon = document.getElementById('login-phone').value.trim();
+        const sifre = document.getElementById('login-pass').value.trim();
+
+        if (!telefon || !sifre) {
+          showAlert('Lütfen telefon numarası ve şifrenizi giriniz.');
+          btn.disabled = false;
+          return;
+        }
+
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ telefon, sifre })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          showAlert('Giriş başarılı! Kontrol paneline yönlendiriliyorsunuz...', false);
+          if (data.token) {
+            localStorage.setItem('agro_token', data.token);
+          }
+          setTimeout(() => {
+            window.location.href = '/dashboard.html';
+          }, 250);
+        } else {
+          showAlert(data.error || 'Telefon numarası veya şifre hatalı.');
+        }
+      } catch (err) {
+        console.error('Giriş hatası:', err);
+        showAlert('Sunucuya bağlanılamadı. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // 2. SMS Doğrulama Kodu Gönderme
+    const btnSendOtp = document.getElementById('btn-send-otp');
+    const otpContainer = document.getElementById('otp-container');
+    const otpTimer = document.getElementById('otp-timer');
+    const demoSmsBadge = document.getElementById('demo-sms-badge');
+    const demoSmsText = document.getElementById('demo-sms-text');
+    let otpInterval = null;
+
+    btnSendOtp.addEventListener('click', async () => {
+      hideAlert();
+      const telefon = document.getElementById('reg-phone').value;
+      if (!telefon || telefon.replace(/\D/g, '').length < 10) {
+        showAlert('Lütfen önce geçerli bir telefon numarası giriniz.');
+        return;
+      }
+
+      btnSendOtp.disabled = true;
+      btnSendOtp.textContent = 'Gönderiliyor...';
+
+      try {
+        const res = await fetch('/api/auth/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ telefon })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          showAlert(data.message || 'Doğrulama kodu telefonunuza iletildi.', false);
+          otpContainer.classList.remove('hidden');
+          document.getElementById('reg-otp').focus();
+
+          if (data.demo_kod) {
+            demoSmsBadge.classList.remove('hidden');
+            demoSmsText.textContent = `Doğrulama Kodu: ${data.demo_kod}`;
+          } else {
+            demoSmsBadge.classList.add('hidden');
+          }
+
+          let kalanSn = 180;
+          if (otpInterval) clearInterval(otpInterval);
+          otpInterval = setInterval(() => {
+            kalanSn--;
+            const dk = String(Math.floor(kalanSn / 60)).padStart(2, '0');
+            const sn = String(kalanSn % 60).padStart(2, '0');
+            otpTimer.textContent = `${dk}:${sn}`;
+
+            if (kalanSn <= 0) {
+              clearInterval(otpInterval);
+              otpTimer.textContent = 'Süre Doldu';
+              btnSendOtp.disabled = false;
+              btnSendOtp.textContent = 'Tekrar Gönder';
+            }
+          }, 1000);
+
+        } else {
+          showAlert(data.error || 'Doğrulama kodu gönderilemedi.');
+          btnSendOtp.disabled = false;
+          btnSendOtp.textContent = 'Kodu Gönder';
+        }
+      } catch (err) {
+        showAlert('Sunucuya bağlanılamadı. Lütfen tekrar deneyin.');
+        btnSendOtp.disabled = false;
+        btnSendOtp.textContent = 'Kodu Gönder';
+      }
+    });
+
+    // 3. Kayıt Formu Gönderimi (Kod Doğrulamalı)
+    formRegister.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+
+      const ad_soyad = document.getElementById('reg-name').value;
+      const telefon = document.getElementById('reg-phone').value;
+      const sifre = document.getElementById('reg-pass').value;
+      const dogrulama_kodu = document.getElementById('reg-otp').value;
+
+      if (!dogrulama_kodu || dogrulama_kodu.length < 6) {
+        showAlert('Lütfen telefonunuza iletilen 6 haneli doğrulama kodunu giriniz.');
+        return;
+      }
+
+      const btn = document.getElementById('btn-register-submit');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ad_soyad, telefon, sifre, dogrulama_kodu })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          if (otpInterval) clearInterval(otpInterval);
+          if (data.token) localStorage.setItem('agro_token', data.token);
+          currentRecoveryCode = data.kurtarma_kodu;
+          displayRecoveryCode.textContent = data.kurtarma_kodu;
+          modalRecovery.classList.remove('hidden');
+        } else {
+          showAlert(data.error || 'Kayıt işlemi tamamlanamadı.');
+        }
+      } catch (err) {
+        showAlert('Sunucuya bağlanılamadı. Lütfen tekrar deneyin.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Kurtarma Kodu Kopyalama
+    btnCopyCode.addEventListener('click', () => {
+      if (!currentRecoveryCode) return;
+      navigator.clipboard.writeText(currentRecoveryCode).then(() => {
+        copyBtnText.textContent = 'Kopyalandı!';
+        setTimeout(() => { copyBtnText.textContent = 'Kopyala'; }, 2000);
+      });
+    });
+
+    // Kurtarma Modalını Geçip Panele Git
+    btnAckRecovery.addEventListener('click', () => {
+      window.location.href = '/dashboard.html';
+    });
+
+    // 4. Numara / Hesap Kurtarma Gönderimi
+    const formRecovery = document.getElementById('form-recovery');
+    formRecovery.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+      const btn = document.getElementById('btn-recovery-submit');
+      btn.disabled = true;
+
+      try {
+        const eski_telefon = document.getElementById('rec-old-phone').value;
+        const kurtarma_kodu = document.getElementById('rec-code').value;
+        const yeni_telefon = document.getElementById('rec-new-phone').value;
+        const yeni_sifre = document.getElementById('rec-new-pass').value;
+
+        const res = await fetch('/api/auth/recover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ eski_telefon, kurtarma_kodu, yeni_telefon, yeni_sifre })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          if (data.token) localStorage.setItem('agro_token', data.token);
+          currentRecoveryCode = data.yeni_kurtarma_kodu;
+          displayRecoveryCode.textContent = data.yeni_kurtarma_kodu;
+          modalRecovery.classList.remove('hidden');
+        } else {
+          showAlert(data.error || 'Hesap kurtarma işlemi başarısız.');
+        }
+      } catch (err) {
+        showAlert('Sunucuya bağlanılamadı. Lütfen tekrar deneyin.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

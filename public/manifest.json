@@ -1,0 +1,24 @@
+{
+  "name": "IoT Sulama",
+  "short_name": "IoT Sulama",
+  "description": "Akıllı Tarımsal Otomatik Kuyu ve Pompa Sulama Sistemi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#dcfce7",
+  "theme_color": "#15803d",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

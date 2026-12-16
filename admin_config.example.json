@@ -1,0 +1,7 @@
+{
+  "server_url": "http://127.0.0.1:8080",
+  "admin_api_key": "BURAYA_SUNUCUDAN_ALINAN_AGRO_ADM_ANAHTARINI_YAPISTIRIN",
+  "whitelist_sync_token": "BURAYA_SUNUCUDAN_ALINAN_AGRO_WL_ANAHTARINI_YAPISTIRIN",
+  "auto_sync_interval_sec": 20,
+  "minimize_to_tray": true
+}

@@ -1,0 +1,25 @@
+# Gizli yapilandirma & yerel veritabani dosyalari (ASLA GitHub'a yuklemeyin)
+admin_config.json
+.env
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Python & PyInstaller gecici dosyalari
+__pycache__/
+*.py[cod]
+*.pyo
+build/
+dist/
+*.spec
+*.exe
+.venv/
+venv/
+
+# OS & Editor gecicileri
+.DS_Store
+Thumbs.db
+*.log
+*.bak

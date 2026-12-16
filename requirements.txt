@@ -1,0 +1,6 @@
+# Masaustu Yonetim Uygulamasi (iotsulama_admin.py) gereksinimleri:
+PyQt6>=6.5.0
+requests>=2.31.0
+
+# Not: Sunucu tarafi (server.py, database.py, sms_service.py) yalnizca Python 3.9+
+# standart kutuphaneleriyle calisir; harici paket kurulumu gerektirmez.
